@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Vòng Quay MiniGT</title>
+<style>
+body {
+  background: #f7f1e6;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  position: relative;
+}
+
+#wheelCanvas {
+  margin-top: 100px;
+}
+
+.arrow {
+  width: 0;
+  height: 0;
+  border-left: 26px solid transparent;
+  border-right: 26px solid transparent;
+  border-bottom: 44px solid white;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.18));
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%) rotate(180deg);
+}
+
+button {
+  margin-top: 40px;
+  background: #8a4b2f;
+  color: white;
+  border: none;
+  padding: 16px 38px;
+  font-size: 22px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+button:active { transform: scale(0.96); }
+</style>
+</head>
+<body>
+
+<div class="arrow"></div>
+<canvas id="wheelCanvas" width="500" height="500"></canvas>
+<button onclick="spin()">QUAY</button>
+
+<script>
+const items = [
+  "Hộp Mica", "10k", "20k", "30k", "5k",
+  "1 Box MiniGT", "1 Box Poprace", "1 Box KaidoHouse", "1 con Figure"
+];
+
+const chances = [0,20,20,10,45,0,0,0,5];
+const totalItems = items.length;
+const arc = Math.PI * 2 / totalItems;
+let rotation = 0;
+let spinning = false;
+const canvas = document.getElementById("wheelCanvas");
+const ctx = canvas.getContext("2d");
+
+function drawWheel() {
+  const center = canvas.width / 2;
+  const radius = center - 10;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  for (let i = 0; i < totalItems; i++) {
+    ctx.beginPath();
+    ctx.fillStyle = i % 2 === 0 ? "#c48a55" : "#5b361b";
+    ctx.moveTo(center, center);
+    ctx.arc(center, center, radius, arc*i + rotation, arc*(i+1) + rotation);
+    ctx.fill();
+
+    ctx.save();
+    ctx.fillStyle = "#fff";
+    ctx.translate(center, center);
+    ctx.rotate(arc*i + rotation + arc/2);
+    ctx.textAlign = "right";
+    ctx.font = "bold 16px Arial";
+    ctx.fillText(items[i], radius-15, 6);
+    ctx.restore();
+  }
+}
+
+function pickPrize() {
+  let r = Math.random()*100, sum = 0;
+  for (let i = 0; i < chances.length; i++) {
+    sum += chances[i];
+    if (r <= sum) return i;
+  }
+  return 0;
+}
+
+function spin() {
+  if (spinning) return;
+  spinning = true;
+
+  const index = pickPrize();
+
+  // ✅ Ô trúng thưởng = ô đối diện mũi tên
+  const angle = (Math.PI * 2) - (index * arc) - arc/2 + Math.PI/2 + Math.PI;
+
+  let extra = Math.PI * 8;
+  let target = angle + extra;
+  let start = performance.now();
+
+  (function animate(time){
+    let progress = (time - start) / 3000;
+    if (progress < 1) {
+      rotation = target * (1 - Math.pow(1-progress, 3));
+      drawWheel();
+      requestAnimationFrame(animate);
+    } else {
+      rotation = target;
+      drawWheel();
+      spinning = false;
+      alert("🎉 Bạn trúng: " + items[index] + "!");
+    }
+  })(start);
+}
+
+drawWheel();
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
